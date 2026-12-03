@@ -1,44 +1,46 @@
 # Ultrasonic Radar with Distance-Based Alert System
 
+An Arduino-based ultrasonic radar system that scans its surroundings, measures object distances and provides audio and visual warnings when objects enter a predefined detection range.
+
 ## Project Overview
 
-This project is an Arduino-based ultrasonic radar system designed to detect nearby objects and provide audio and visual alerts based on their distance.
+This project combines an ultrasonic distance sensor with a servo motor to create a radar-like object detection system.
 
-An ultrasonic sensor is mounted on a servo motor, allowing it to scan its surroundings across a defined angular range. As the sensor detects objects, their distance and corresponding scanning angle are transmitted through the serial interface.
+The servo motor rotates the ultrasonic sensor across an angular range of 15° to 165°, allowing it to scan different directions. During scanning, the Arduino measures the distance to detected objects and transmits the corresponding angle and distance through serial communication.
 
-When an object enters the predefined detection range of 30 cm, a red LED and buzzer activate. The alert frequency increases as the detected object gets closer.
+When an object enters the alert range of 30 cm, a red LED and buzzer are activated. The alert pulse interval varies with the measured distance, producing faster alerts as an object approaches.
 
-## Objectives
+## Project Objectives
 
-- Develop a radar-like scanning system using an ultrasonic sensor and servo motor.
-- Detect objects and measure their distance.
-- Implement distance-dependent audio and visual alerts.
-- Transmit scanning angle and distance measurements through serial communication.
-- Practise Arduino programming, sensor interfacing and actuator control.
+- Implement ultrasonic distance measurement using Arduino.
+- Control a servo motor for automatic environmental scanning.
+- Develop a distance-dependent audio and visual alert mechanism.
+- Transmit sensor measurements through serial communication.
+- Practise embedded systems programming and hardware interfacing.
 
 ## Features
 
-- **Automatic scanning:** Servo motor sweeps between 15° and 165°.
-- **Distance measurement:** Ultrasonic sensor measures the distance to detected objects.
-- **Visual alert:** Red LED indicates objects within the alert range.
-- **Audio alert:** Buzzer produces a warning tone.
-- **Distance-dependent alert:** Alert pulse frequency increases as an object approaches.
-- **Serial data transmission:** Scanning angle and distance are transmitted for monitoring or visualization.
+- **Automatic scanning:** Servo sweeps between 15° and 165°.
+- **Object detection:** Ultrasonic sensor measures object distance.
+- **Visual warning:** Red LED activates when an object enters the alert range.
+- **Audio warning:** Buzzer produces an audible alert.
+- **Distance-dependent alert:** Alert pulse interval changes with object distance.
+- **Serial monitoring:** Outputs scanning angle and distance measurements.
 
-## Components and Materials
+## Components Used
 
 | Component | Quantity |
 |---|---:|
 | Arduino-compatible development board | 1 |
-| Ultrasonic distance sensor | 1 |
-| Servo motor | 1 |
+| HC-SR04 Ultrasonic Sensor | 1 |
+| Servo Motor | 1 |
 | Red LED | 1 |
 | Buzzer | 1 |
-| Current-limiting resistor for LED | 1 |
+| LED Current-Limiting Resistor | 1 |
 | Breadboard | 1 |
-| Jumper wires | As required |
+| Jumper Wires | As required |
 
-## Circuit Connections
+## Hardware Connections
 
 | Component | Arduino Pin |
 |---|---|
@@ -48,58 +50,71 @@ When an object enters the predefined detection range of 30 cm, a red LED and buz
 | Red LED | 10 |
 | Buzzer | 9 |
 
-Connect the power and ground terminals of the components appropriately. Ensure that all components share a common ground.
+All components should share a common ground. Use an appropriate power supply for the servo motor.
 
-**Note:** Use an appropriate power supply for the servo motor. Avoid drawing excessive current directly from the Arduino's 5V pin.
+## Circuit Diagram
+
+![Circuit Diagram](docs/circuit-diagram.png)
 
 ## Working Principle
 
-The system operates through the following process:
+The system operates through a continuous scanning and distance-measurement process.
 
-1. The servo motor positions the ultrasonic sensor at an angle.
-2. The ultrasonic sensor transmits a sound pulse.
-3. The reflected pulse is received, and its duration is used to calculate the distance to an object.
-4. The scanning angle and measured distance are transmitted through the serial interface.
-5. If an object is detected within 30 cm, the red LED and buzzer produce an alert.
-6. The alert pulse interval changes according to the measured distance. Closer objects produce faster alerts.
-7. The servo continues scanning in the forward and reverse directions.
+1. The servo motor positions the ultrasonic sensor at a particular angle.
+2. The Arduino sends a trigger pulse to the ultrasonic sensor.
+3. The sensor emits an ultrasonic wave and receives its reflection.
+4. The Arduino measures the echo duration and calculates the distance.
+5. The measured distance is checked against the 30 cm alert threshold.
+6. If an object is within the threshold, the LED and buzzer generate alerts.
+7. The scanning angle and measured distance are transmitted through serial communication.
+8. The servo continues scanning in both directions.
 
-## Software Implementation
+### Distance Calculation
 
-The project was developed using the Arduino programming environment and the Servo library.
+The distance is calculated using:
 
-The program is divided into the following major functions:
+\[
+d = \frac{t \times v}{2}
+\]
 
-- `setup()`: Configures the input/output pins, initializes serial communication and attaches the servo motor.
-- `loop()`: Controls the forward and backward scanning movements.
-- `calculateDistance()`: Triggers the ultrasonic sensor and calculates the distance from the returned echo duration.
-- `updateAlert()`: Determines whether the LED and buzzer should activate and adjusts their pulse interval according to distance.
-- `sendData()`: Transmits the servo angle and measured distance through serial communication.
+Where:
 
-### Alert Behaviour
+- \(d\) = Distance to the object.
+- \(t\) = Echo travel time.
+- \(v\) = Speed of sound in air.
 
-The system uses a maximum alert distance of 30 cm.
+The division by two accounts for the outgoing and returning journey of the ultrasonic wave.
+
+## Alert Mechanism
+
+The system activates its warning mechanism when an object is detected within 30 cm.
 
 The measured distance is mapped to an alert pulse interval:
 
-- 2 cm: 40 ms
-- 30 cm: 400 ms
+| Distance | Pulse Interval |
+|---|---:|
+| 2 cm | 40 ms |
+| 30 cm | 400 ms |
 
-Therefore, objects closer to the sensor trigger faster audio and visual alerts.
+Objects closer to the sensor produce faster LED and buzzer pulses.
 
-## How to Run the Project
+## Software Implementation
 
-1. Download or clone this repository.
-2. Open `src/ultrasonic_radar.ino` using the Arduino IDE.
-3. Connect the Arduino-compatible board to your computer.
-4. Select the appropriate board and communication port.
-5. Upload the program.
-6. Open the Serial Monitor and set the baud rate to 9600.
-7. Place objects within the sensor's scanning range and observe the system response.
+The project was developed using the Arduino IDE and the Servo library.
 
-## Serial Monitor Output
+The main program consists of the following functions:
 
-The program transmits the scanning angle and measured distance in the following format:
+| Function | Description |
+|---|---|
+| `setup()` | Initializes pins, serial communication and servo motor. |
+| `loop()` | Controls forward and backward scanning. |
+| `calculateDistance()` | Measures the ultrasonic echo duration and calculates distance. |
+| `updateAlert()` | Controls the LED and buzzer based on measured distance. |
+| `sendData()` | Transmits angle and distance readings through serial communication. |
+
+## Serial Communication
+
+The Arduino transmits the scanning angle and measured distance in the following format:
 
 `angle,distance.`
 
@@ -113,38 +128,90 @@ Example:
 19,25.
 ```
 
-The values represent the servo angle in degrees and measured distance in centimetres.
+The serial communication baud rate is 9600.
 
-## Limitations and Challenges
+## Repository Structure
 
-- The scanning speed depends on the servo movement delay and ultrasonic measurement time.
-- The ultrasonic sensor may produce inaccurate readings when objects have irregular surfaces or are positioned at unsuitable angles.
-- The current implementation does not include a timeout for unsuccessful ultrasonic echo readings.
-- The system currently provides alerts through a single LED and buzzer.
+```text
+ultrasonic-radar-alert-system/
+│
+├── README.md
+│
+├── src/
+│   └── ultrasonic_radar.ino
+│
+├── docs/
+│   ├── working-principle.md
+│   └── circuit-diagram.png
+│
+├── images/
+│   ├── prototype.jpg
+│   ├── radar-front-view.jpg
+│   └── circuit-connections.jpg
+│
+└── LICENSE
+```
 
-## Possible Improvements
+*Note: The filenames above should match the actual files in the repository.*
 
-- Develop a graphical radar interface for real-time visualization.
-- Improve distance measurement reliability through filtering.
-- Introduce non-blocking sensor measurement and servo control.
-- Add multiple LEDs or different alert patterns.
-- Integrate wireless communication for remote monitoring.
+## Project Documentation
+
+Additional project documentation is available in the following files:
+
+- [Working Principle](docs/working-principle.md)
+- [Circuit Diagram](docs/circuit-diagram.png)
+- [Arduino Source Code](src/ultrasonic_radar.ino)
+
+## Project Gallery
+
+### Physical Prototype
+
+![Complete Prototype](images/20261203_203212.jpg)
+
+### Front View
+
+![Radar Front View](images/20261203_203204.jpg)
+
+### Circuit Connections
+
+![Circuit Connections](images/20261203_202821.jpg)
+
+## Limitations
+
+- Sensor readings may be affected by object surfaces, orientation and environmental conditions.
+- The current implementation uses blocking delays during servo movement.
+- The ultrasonic echo measurement does not currently implement an explicit timeout.
+- The system uses a single LED and buzzer for alerts.
+
+## Future Improvements
+
+- Develop a real-time graphical radar interface using Python.
+- Implement non-blocking servo and sensor control.
+- Improve measurement reliability using filtering techniques.
+- Introduce wireless monitoring and data transmission.
 - Explore object classification and tracking using computer vision.
 
-## Project Status
+## Technologies Used
 
-**Development stage:** Working prototype.
-
-This project demonstrates practical applications of ultrasonic sensing, servo motor control, embedded programming and distance-based alert systems.
+- Arduino C/C++
+- Arduino IDE
+- Ultrasonic sensing
+- Servo motor control
+- Embedded systems programming
 
 ## Author
 
-Jonathan Joseph
+**Jonathan Joseph**
 
-Electrical and Electronics Engineering
+Electrical and Electronics Engineering  
+Federal University of Technology, Minna.
 
-Federal University of Technology, Minna
+## Project Status
+
+Initial prototype and documentation.
+
+This project is an educational exploration of ultrasonic sensing, embedded programming, actuator control and distance-based warning systems.
 
 ---
 
-*This project is intended for educational and experimental purposes.*
+*Developed as part of my practical learning journey in electronics and embedded systems.*
